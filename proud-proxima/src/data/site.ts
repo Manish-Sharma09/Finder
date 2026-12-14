@@ -30,7 +30,7 @@ export interface Stat {
 }
 
 export interface ProjectImage {
-  /** A file in `public/`, e.g. `/work/mufti-jeans.webp`. Shown in a window on the project's chip. */
+  /** A file in `public/`, e.g. `/work/mufti-jeans.webp` (880×550). Shown in a window on the project's chip. */
   src: string;
   alt: string;
 }
@@ -126,6 +126,10 @@ export const content: Content = {
       summary:
         'Product listings, filters and product pages for a leading Indian fashion brand, kept quick on a phone.',
       stack: ['HTML', 'CSS', 'JavaScript', 'jQuery'],
+      image: {
+        src: '/work/mufti-jeans.webp',
+        alt: 'Mufti Jeans home page: a model in white linen in a spotlight, beside a flat 50% sitewide sale banner',
+      },
       shade: 'indigo',
     },
     {
@@ -141,6 +145,10 @@ export const content: Content = {
       kind: 'SaaS dashboard',
       summary: 'Dashboards and interfaces for a website optimisation tool, built in React.',
       stack: ['React', 'Material-UI', 'Webpack'],
+      image: {
+        src: '/work/websiteranking-ai.webp',
+        alt: 'WebsiteRanking.ai dashboard with an SEO score, an organic traffic chart, Core Web Vitals and top keywords',
+      },
       shade: 'turmeric',
     },
     {
@@ -155,6 +163,10 @@ export const content: Content = {
       kind: 'B2B web app',
       summary: 'UI components for a B2B platform built around teamwork.',
       stack: ['Next.js', 'Material-UI', 'Bootstrap'],
+      image: {
+        src: '/work/azentio.webp',
+        alt: "Azentio home page: a woman reading a tablet in front of the brand's large green lettering",
+      },
       shade: 'vermilion',
     },
     {
@@ -162,6 +174,10 @@ export const content: Content = {
       kind: 'Corporate website',
       summary: "UI features for the pages that present Honeywell's building solutions.",
       stack: ['HTML', 'CSS', 'JavaScript', 'jQuery'],
+      image: {
+        src: '/work/honeywell-buildings.webp',
+        alt: 'Honeywell Building Technologies page header: a glass office building against a cloudy sky',
+      },
       shade: 'slate',
     },
   ],
