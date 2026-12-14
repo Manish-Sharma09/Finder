@@ -1,0 +1,98 @@
+---
+// Real client words only. Renders nothing until src/data/site.ts holds a quote someone actually
+// gave; never a made-up one. Each quote is printed on the lightest tint of a shade, the name
+// under it. Tiles exactly at every count. Static.
+import type { Testimonial } from '../data/site';
+import { plural } from '../lib/format';
+import { shadeNames } from '../lib/shades';
+
+interface Props {
+  testimonials: Testimonial[];
+}
+const { testimonials } = Astro.props;
+const n = testimonials.length;
+---
+
+{
+  n > 0 && (
+    <section id="feedback" aria-labelledby="feedback-title" class="section feedback">
+      <div class="wrap">
+        <h2 id="feedback-title" class="type-h2 max-w-[18ch]">
+          {plural(n, 'What a client said', 'What clients say')}
+        </h2>
+        <ul class="qgrid mt-12 sm:mt-16" role="list">
+          {testimonials.map((t, i) => (
+            <li class="quote" data-shade={shadeNames[(i + 1) % shadeNames.length]}>
+              <figure class="flex h-full flex-col">
+                <blockquote class="quote-text">“{t.quote}”</blockquote>
+                <figcaption class="quote-by">
+                  <span class="block font-[750] [overflow-wrap:anywhere]">{t.name}</span>
+                  {t.role && <span class="block text-[0.9375rem] [overflow-wrap:anywhere]">{t.role}</span>}
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .feedback {
+    border-top: 1.5px solid var(--color-ink);
+  }
+
+  .qgrid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .quote {
+    grid-column: span 6;
+    min-width: 0;
+    padding: 1.5rem 1.5rem 1.375rem;
+    border-radius: var(--radius-chip);
+    background-color: var(--s1);
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+  }
+
+  @media (width >= 48rem) {
+    .quote {
+      grid-column: span 3;
+    }
+
+    .quote:nth-child(2n + 1):last-child {
+      grid-column: span 6;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .quote,
+    .quote:nth-child(2n + 1):last-child {
+      grid-column: span 2;
+    }
+
+    .quote:nth-child(3n + 1):last-child {
+      grid-column: span 6;
+    }
+
+    .quote:nth-child(3n + 1):nth-last-child(2),
+    .quote:nth-child(3n + 2):last-child {
+      grid-column: span 3;
+    }
+  }
+
+  .quote-text {
+    font-size: 1.125rem;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+
+  .quote-by {
+    margin-top: auto;
+    padding-top: 1.5rem;
+  }
+</style>

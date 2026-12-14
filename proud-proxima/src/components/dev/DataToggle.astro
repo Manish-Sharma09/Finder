@@ -1,0 +1,31 @@
+---
+// Dev-only data switch for break-ui: flip the page between the real data and worst-case
+// fixtures (src/data/fixtures.ts) through the same props the real data uses. Rendered only by
+// `astro dev`; production builds never include it. Plain chrome, no animation on purpose.
+import { fixtureNames } from '../../data/fixtures';
+
+interface Props {
+  current: string;
+}
+const { current } = Astro.props;
+---
+
+<nav
+  aria-label="Data fixture (dev only)"
+  class="fixed bottom-4 left-1/2 z-[70] flex -translate-x-1/2 gap-0.5 rounded-full bg-[#e5e5e5] p-1 font-[system-ui] text-xs shadow-[0_4px_16px_rgb(0_0_0/0.18)]"
+>
+  {
+    fixtureNames.map((name) => (
+      <a
+        href={name === 'demo' ? '/' : `/dev/${name}`}
+        aria-current={name === current ? 'page' : undefined}
+        class:list={[
+          'rounded-full px-3 py-1.5 whitespace-nowrap',
+          name === current ? 'bg-white text-[#111] shadow-[0_1px_2px_rgb(0_0_0/0.12)]' : 'text-[#555]',
+        ]}
+      >
+        {name === 'demo' ? 'Demo data' : name === 'worst' ? 'Worst case' : name}
+      </a>
+    ))
+  }
+</nav>

@@ -1,0 +1,299 @@
+---
+// The fan deck: one paint strip per client project, riveted at the bottom and fanned open.
+// Each strip is a link to its project below. The tip prints the project's name and kind; the
+// tint chips under it print the project's real stack, lightest to deepest.
+//
+// Entrance (choreograph). Seen once per visit, the page's one authored moment.
+// | Element          | Role   | Starts      | Duration | Motion                                   |
+// | Centre pair      | Lead   | 140ms       | 1000ms   | rotate from the closed deck to its angle |
+// | Next pair out    | Lead   | 230ms       | 1000ms   | same, travels further                    |
+// | Outer pair       | Lead   | 290ms       | 1000ms   | same, travels furthest                   |
+// | Rivet            | Static | —           | —        | the pivot never moves                    |
+// Gaps shrink outward (90ms, then 60ms), so the deck opens as one wave from the centre. The
+// strips are links from the first frame; the entrance never blocks a click.
+// Hover or keyboard focus slides a strip 16px out along its own axis (220ms ease-out), a
+// transition, so moving across strips reverses each one from wherever it is.
+// Reduced motion: the deck is simply open.
+import { shadeFor, slug, type ShadeName } from '../lib/shades';
+import type { Project, Service } from '../data/site';
+
+interface Props {
+  projects: Project[];
+  services: Service[];
+}
+const { projects, services } = Astro.props;
+
+interface Strip {
+  name: string;
+  meta: string;
+  chips: string[];
+  shade: ShadeName;
+  href: string;
+}
+
+// Projects when there are any; with none, the deck shows the services so the hero never empties.
+const strips: Strip[] = (
+  projects.length > 0
+    ? projects.map((p, i) => ({
+        name: p.name,
+        meta: p.kind,
+        chips: p.stack,
+        shade: shadeFor(i, p.shade),
+        href: `#work-${slug(p.name)}`,
+      }))
+    : services.map((s) => ({ name: s.short, meta: 'Service', chips: [], shade: s.shade, href: '#services' }))
+).slice(0, 6);
+
+const n = strips.length;
+// Offset of each strip from the centre: -2.5 … 2.5 for six, 0 for one.
+const offset = (i: number) => i - (n - 1) / 2;
+// Entrance delay by distance from the centre, with gaps that shrink outward.
+const delays = [140, 230, 290, 330];
+const delay = (i: number) => delays[Math.min(Math.floor(Math.abs(offset(i))), delays.length - 1)];
+// Four chips per strip: the stack if there is one, else the bare ladder.
+const chipsFor = (s: Strip) => [0, 1, 2, 3].map((k) => s.chips[k] ?? '');
+// A narrow strip needs polite places to break a long name: between camel-case words and after
+// a dot ("Website|Ranking.|ai" rather than "WebsiteRanki|ng.ai").
+const escape = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const breakable = (t: string) => escape(t).replace(/([a-z])([A-Z])/g, '$1<wbr>$2').replace(/\.(?=\w)/g, '.<wbr>');
+---
+
+{
+  n > 0 && (
+    <div class="deck" data-count={n}>
+      <ul class="deck-list" aria-label={projects.length > 0 ? 'Client projects' : 'Services'}>
+        {strips.map((s, i) => (
+          <li class="strip" data-shade={s.shade} style={`--k:${offset(i)};--delay:${delay(i)}ms`}>
+            <a href={s.href} class="strip-body">
+              <span class="strip-label">
+                <span class="strip-name" set:html={breakable(s.name)} />
+                <span class="strip-meta">{s.meta}</span>
+              </span>
+              {chipsFor(s).map((c, k) => (
+                <span class={`strip-chip strip-chip--${k + 1}`} aria-hidden="true">
+                  <span>{c}</span>
+                </span>
+              ))}
+              <span class="strip-tail" aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <span class="rivet" aria-hidden="true" />
+    </div>
+  )
+}
+
+<style>
+  .deck {
+    --w: 4.25rem;
+    --len: 13rem;
+    --step: 20deg;
+    --base: 1.25rem;
+    position: relative;
+    height: calc(var(--len) + var(--base));
+    margin-inline: auto;
+  }
+
+  /* Fewer strips spread wider apart, so a short deck still reads as a fan. */
+  .deck[data-count='1'] {
+    --step: 0deg;
+  }
+  .deck[data-count='2'],
+  .deck[data-count='3'] {
+    --step: 22deg;
+  }
+
+  @media (width >= 40rem) {
+    .deck {
+      --w: 6rem;
+      --len: 21rem;
+      --step: 18deg;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .deck {
+      --w: 6.5rem;
+      --len: 28rem;
+      --step: 17deg;
+    }
+  }
+
+  .deck-list {
+    position: absolute;
+    inset: 0;
+  }
+
+  .strip {
+    position: absolute;
+    left: 50%;
+    bottom: var(--base);
+    width: var(--w);
+    height: var(--len);
+    margin-left: calc(var(--w) / -2);
+    /* The pivot is the middle of the tail, where the rivet passes through. */
+    transform-origin: 50% calc(100% - var(--w) / 2);
+    rotate: calc(var(--k) * var(--step));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .strip {
+      animation: fan-open 1000ms var(--ease-out) var(--delay) both;
+    }
+  }
+
+  @keyframes fan-open {
+    from {
+      rotate: 0deg;
+    }
+  }
+
+  .strip-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+    background-color: var(--color-paper);
+    box-shadow: var(--shadow-strip);
+    transition:
+      translate 220ms var(--ease-out),
+      box-shadow 220ms var(--ease-out);
+  }
+
+  /* The printed ink edge, drawn over the chips so their fills never cover it. */
+  .strip-body::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .strip-body:hover {
+      translate: 0 -1rem;
+      box-shadow: var(--shadow-lift);
+    }
+  }
+
+  .strip-body:focus-visible {
+    translate: 0 -1rem;
+    outline-offset: 2px;
+  }
+
+  .strip-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem 0.4375rem 0.4375rem;
+    min-height: calc(var(--len) * 0.28);
+  }
+
+  .strip-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font-size: 0.8125rem;
+    line-height: 1.08;
+    font-weight: 780;
+    font-stretch: 75%;
+    letter-spacing: -0.005em;
+  }
+
+  .strip-meta {
+    display: none;
+    font-size: 0.6875rem;
+    line-height: 1.15;
+    font-weight: 560;
+    font-stretch: 78%;
+    overflow-wrap: anywhere;
+  }
+
+  /* Die-cut chips: flat tints separated by a 2px paper line, no blending. */
+  .strip-chip {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    padding: 0.375rem 0.5rem;
+    border-top: 2px solid var(--color-paper);
+    font-size: 0.6875rem;
+    line-height: 1.1;
+    font-weight: 620;
+    font-stretch: 78%;
+    overflow: hidden;
+  }
+
+  .strip-chip span {
+    display: none;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  @media (width >= 40rem) {
+    .strip-label {
+      padding: 0.625rem 0.625rem 0.5rem;
+    }
+
+    .strip-name {
+      font-size: 0.9375rem;
+      font-stretch: 80%;
+    }
+    .strip-meta {
+      display: block;
+      font-size: 0.75rem;
+    }
+    .strip-chip span {
+      display: block;
+    }
+  }
+
+  .strip-chip--1 {
+    background-color: var(--s1);
+    color: var(--color-ink);
+  }
+  .strip-chip--2 {
+    background-color: var(--s2);
+    color: var(--color-ink);
+  }
+  .strip-chip--3 {
+    background-color: var(--s3);
+    color: var(--on-3);
+  }
+  .strip-chip--4 {
+    background-color: var(--s4);
+    color: var(--color-paper);
+  }
+
+  /* The tail where the rivet passes: deepest tint, square, a hole punched in the middle. */
+  .strip-tail {
+    position: relative;
+    flex: none;
+    height: var(--w);
+    background-color: var(--s4);
+    border-top: 2px solid var(--color-paper);
+  }
+
+  .rivet {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--base) + var(--w) / 2);
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: 0 0 -0.875rem -0.875rem;
+    border-radius: 50%;
+    background-color: var(--color-ink);
+    box-shadow:
+      0 0 0 4px var(--color-paper),
+      0 0 0 5.5px var(--color-ink),
+      0 3px 8px 4px rgb(22 24 29 / 0.25);
+    z-index: 1;
+    pointer-events: none;
+  }
+</style>

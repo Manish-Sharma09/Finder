@@ -1,0 +1,119 @@
+---
+// The process as a tint ladder in one shade: the first step is the lightest chip and each step
+// after it is deeper, so the order reads before a word does. The step numbers carry the
+// sequence, which is the information here. Static: the order reads from the tints alone, and
+// every step is readable the moment it is on screen.
+import type { Step } from '../data/site';
+import { countWord } from '../lib/format';
+
+interface Props {
+  steps: Step[];
+}
+const { steps } = Astro.props;
+const n = steps.length;
+// Spread the steps over the four tints, deepest last: 4 steps → 1,2,3,4; 2 steps → 2,4; 1 → 4.
+const tint = (i: number) => Math.max(1, Math.round(((i + 1) / n) * 4));
+---
+
+{
+  n > 0 && (
+    <section id="process" aria-labelledby="process-title" class="section">
+      <div class="wrap">
+        <div class="grid gap-x-12 gap-y-5 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+          <h2 id="process-title" class="type-h2 max-w-[18ch]">
+            {n === 1 ? 'How a project starts' : `From first message to launch in ${countWord(n).toLowerCase()} steps`}
+          </h2>
+          <p class="max-w-[34rem] text-lede">
+            Written scope and a live preview link, so you always know what is happening and what it costs.
+          </p>
+        </div>
+
+        <ol class="ladder mt-12 sm:mt-16" data-shade="peacock" style={`--n:${n}`}>
+          {steps.map((s, i) => (
+            <li class={`rung rung--${tint(i)}`}>
+              <span class="rung-num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h3 class="type-h3 mt-auto">
+                <span class="sr-only">Step {i + 1}: </span>
+                {s.title}
+              </h3>
+              <p class="mt-2.5">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .ladder {
+    display: grid;
+    gap: 2px;
+    overflow: hidden;
+    border-radius: var(--radius-chip);
+    background-color: var(--color-paper);
+    box-shadow: 0 0 0 1.5px var(--color-ink);
+  }
+
+  @media (width >= 40rem) {
+    .ladder {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* An odd last step takes the whole row. */
+    .rung:nth-child(2n + 1):last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .ladder {
+      grid-template-columns: repeat(min(var(--n), 4), minmax(0, 1fr));
+    }
+
+    .rung:nth-child(2n + 1):last-child {
+      grid-column: auto;
+    }
+  }
+
+  .rung {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 15rem;
+    padding: 1.25rem 1.375rem 1.5rem;
+  }
+
+  @media (width >= 64rem) {
+    .rung {
+      min-height: 22rem;
+    }
+  }
+
+  .rung-num {
+    margin-bottom: 2.5rem;
+    font-size: clamp(3.5rem, 2.8rem + 2.6vw, 5.5rem);
+    line-height: 0.8;
+    font-weight: 850;
+    font-stretch: 125%;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rung--1 {
+    background-color: var(--s1);
+  }
+  .rung--2 {
+    background-color: var(--s2);
+  }
+  .rung--3 {
+    background-color: var(--s3);
+    color: var(--on-3);
+  }
+  .rung--4 {
+    background-color: var(--s4);
+    color: var(--color-paper);
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+// Dev only: /dev/worst, /dev/empty and /dev/one render the site with stress-test data
+// (src/data/fixtures.ts) for break-ui checks. `astro build` gets an empty list, so no /dev
+// pages ship. (Query strings never reach a prerendered page, so this is a route, not ?data=.)
+import type { GetStaticPaths } from 'astro';
+import Page from '../../components/Page.astro';
+import { fixtures } from '../../data/fixtures';
+
+export const getStaticPaths = (() =>
+  import.meta.env.DEV
+    ? Object.entries(fixtures).map(([name, data]) => ({ params: { data: name }, props: { data } }))
+    : []) satisfies GetStaticPaths;
+
+const { data } = Astro.props;
+---
+
+<Page data={data} mode={Astro.params.data} />

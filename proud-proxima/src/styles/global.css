@@ -1,0 +1,502 @@
+/* The shade card. One ink on white card stock, six flat paint shades in four-step ladders, one
+   variable family (Archivo) in three widths. Hard edges, no gradients, no transparency in colour.
+   Only src/ is scanned for class names: the project root also holds skill folders and design
+   references that are not part of the site. */
+@import "tailwindcss" source("../");
+
+/* Hover styles only where a real pointer can hover. Tailwind's `hover:` checks (hover: hover)
+   alone, and touchscreens that claim hover with a coarse pointer keep a hover stuck after a tap. */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
+@theme static {
+  /* Tailwind's default palette is off: only the card's own colours exist. */
+  --color-*: initial;
+  --color-card: #fafaf7;
+  --color-paper: #ffffff;
+  --color-ink: #16181d;
+  --color-rule: #dcdcd5;
+  --color-error: #b3132f;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+
+  /* The six shades, steps 1–4 (lightest to deepest). Step 3 is the shade's own colour. */
+  --color-indigo-1: #dcdff3;
+  --color-indigo-2: #9aa3d8;
+  --color-indigo-3: #3f4ca0;
+  --color-indigo-4: #232d66;
+  --color-rani-1: #f9d5e3;
+  --color-rani-2: #ef8db4;
+  --color-rani-3: #d2246b;
+  --color-rani-4: #8c1446;
+  --color-turmeric-1: #fcedbc;
+  --color-turmeric-2: #f7d56b;
+  --color-turmeric-3: #f0b323;
+  --color-turmeric-4: #8a6204;
+  --color-peacock-1: #cbe9e3;
+  --color-peacock-2: #72c2b6;
+  --color-peacock-3: #0b7a72;
+  --color-peacock-4: #064a45;
+  --color-vermilion-1: #fbd6c6;
+  --color-vermilion-2: #f3936c;
+  --color-vermilion-3: #c93f12;
+  --color-vermilion-4: #84290b;
+  --color-slate-1: #e0e3e8;
+  --color-slate-2: #a3aab7;
+  --color-slate-3: #5b6475;
+  --color-slate-4: #2a303b;
+
+  --radius-chip: 14px;
+  --radius-swatch: 12px;
+  --radius-field: 10px;
+  --radius-pill: 999px;
+
+  /* Depth is physical: card strips lying on each other. Offset plus soft blur, ink-tinted. */
+  --shadow-strip: 0 1px 2px rgb(22 24 29 / 0.14), 0 10px 22px -10px rgb(22 24 29 / 0.32);
+  --shadow-lift: 0 2px 4px rgb(22 24 29 / 0.12), 0 22px 40px -14px rgb(22 24 29 / 0.38);
+
+  /* Type: one family, three widths. Tracking never tighter than -0.04em; display tops out at 6rem. */
+  --text-display: clamp(2.75rem, 1.45rem + 4.9vw, 5.75rem);
+  --text-display--line-height: 0.94;
+  --text-display--letter-spacing: -0.04em;
+  --text-h2: clamp(2.125rem, 1.45rem + 2.6vw, 3.75rem);
+  --text-h2--line-height: 1;
+  --text-h2--letter-spacing: -0.035em;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --text-h3--line-height: 1.12;
+  --text-h3--letter-spacing: -0.02em;
+  --text-lede: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-lede--line-height: 1.5;
+
+  /* Motion. Things entering or answering a press use ease-out; things travelling on screen use
+     ease-in-out; colour on hover uses plain ease. Never ease-in. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: ease;
+}
+
+@theme inline {
+  --font-sans: var(--font-archivo);
+}
+
+/* Every shade as a ladder of custom properties, so one attribute paints a whole component.
+   --on-3 is the text colour that reads on step 3: ink on turmeric, knocked-out paper on the rest. */
+@layer base {
+  [data-shade="indigo"] {
+    --s1: var(--color-indigo-1);
+    --s2: var(--color-indigo-2);
+    --s3: var(--color-indigo-3);
+    --s4: var(--color-indigo-4);
+    --on-3: var(--color-paper);
+  }
+  [data-shade="rani"] {
+    --s1: var(--color-rani-1);
+    --s2: var(--color-rani-2);
+    --s3: var(--color-rani-3);
+    --s4: var(--color-rani-4);
+    --on-3: var(--color-paper);
+  }
+  [data-shade="turmeric"] {
+    --s1: var(--color-turmeric-1);
+    --s2: var(--color-turmeric-2);
+    --s3: var(--color-turmeric-3);
+    --s4: var(--color-turmeric-4);
+    --on-3: var(--color-ink);
+  }
+  [data-shade="peacock"] {
+    --s1: var(--color-peacock-1);
+    --s2: var(--color-peacock-2);
+    --s3: var(--color-peacock-3);
+    --s4: var(--color-peacock-4);
+    --on-3: var(--color-paper);
+  }
+  [data-shade="vermilion"] {
+    --s1: var(--color-vermilion-1);
+    --s2: var(--color-vermilion-2);
+    --s3: var(--color-vermilion-3);
+    --s4: var(--color-vermilion-4);
+    --on-3: var(--color-paper);
+  }
+  [data-shade="slate"] {
+    --s1: var(--color-slate-1);
+    --s2: var(--color-slate-2);
+    --s3: var(--color-slate-3);
+    --s4: var(--color-slate-4);
+    --on-3: var(--color-paper);
+  }
+}
+
+/* The page container: 1280px, gutters that grow around a notch in landscape. */
+@utility wrap {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+  padding-right: max(1.25rem, env(safe-area-inset-right));
+
+  @media (width >= 40rem) {
+    padding-left: max(2rem, env(safe-area-inset-left));
+    padding-right: max(2rem, env(safe-area-inset-right));
+  }
+}
+
+/* Width voices of the one family. */
+@utility type-display {
+  font-stretch: 125%;
+  font-weight: 820;
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  letter-spacing: var(--text-display--letter-spacing);
+}
+
+@utility type-h2 {
+  font-stretch: 115%;
+  font-weight: 800;
+  font-size: var(--text-h2);
+  line-height: var(--text-h2--line-height);
+  letter-spacing: var(--text-h2--letter-spacing);
+}
+
+@utility type-h3 {
+  font-stretch: 108%;
+  font-weight: 750;
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  letter-spacing: var(--text-h3--letter-spacing);
+}
+
+/* Printed figures and labels on chips: condensed, tabular, never a costume monospace. */
+@utility type-print {
+  font-stretch: 78%;
+  font-weight: 640;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    background-color: var(--color-card);
+    color: var(--color-ink);
+    scroll-padding-top: 5rem;
+    scrollbar-gutter: stable;
+    scrollbar-color: var(--color-ink) var(--color-card);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    font-synthesis: none;
+    caret-color: var(--color-rani-3);
+  }
+
+  body {
+    font-size: 1rem;
+    line-height: 1.55;
+    font-stretch: 100%;
+    font-weight: 400;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  html[data-menu-open] {
+    overflow: hidden;
+  }
+
+  ::selection {
+    background-color: var(--color-turmeric-3);
+    color: var(--color-ink);
+  }
+
+  /* One focus mark everywhere: a thick indigo ring off the edge. Dark grounds switch it to
+     turmeric through --focus. */
+  :focus-visible {
+    outline: 3px solid var(--focus, var(--color-indigo-3));
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3,
+  p,
+  dt,
+  dd,
+  li {
+    overflow-wrap: break-word;
+  }
+
+  a,
+  button,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"],
+  label:has(> input[type="checkbox"]) {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* iOS zooms into any field under 16px and never zooms back out. */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+@layer components {
+  /* ---------- Buttons ----------
+     Pills. Ink is the primary action on card and paper; paper is the primary on the ink close.
+     Press scales to 0.97 in 160ms; colour changes on hover use plain ease. */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding-inline: 1.375rem;
+    border-radius: var(--radius-pill);
+    font-size: 1rem;
+    line-height: 1.25rem;
+    font-weight: 700;
+    font-stretch: 108%;
+    white-space: nowrap;
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 150ms ease,
+      color 150ms ease;
+
+    &:active {
+      transform: scale(0.97);
+    }
+  }
+
+  .btn-ink {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+
+    @variant hover {
+      background-color: var(--color-indigo-4);
+    }
+  }
+
+  .btn-paper {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+
+    @variant hover {
+      background-color: var(--color-turmeric-1);
+    }
+  }
+
+  .btn-sm {
+    min-height: 2.25rem;
+    padding-inline: 0.875rem;
+    font-size: 0.875rem;
+
+    /* 36px to look at, 44px to hit. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+    }
+  }
+
+  /* The arrow on an action leans 3px toward where it goes. */
+  .btn .arrow {
+    transition: transform 160ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover .arrow {
+      transform: translateX(3px);
+    }
+  }
+
+  .link {
+    font-weight: 600;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: var(--color-rule);
+    transition: text-decoration-color 150ms ease;
+
+    @variant hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* ---------- Swatch ----------
+     A paint chip you can pick: a colour square beside its printed name. Choosing it punches a
+     hole through the square, the card's one mark for "chosen". The same choice is mirrored on
+     every swatch with the same value on the page (src/scripts/main.ts). */
+  .swatch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding: 0.3125rem 0.875rem 0.3125rem 0.3125rem;
+    border-radius: var(--radius-swatch);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 150ms ease;
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    @variant hover {
+      background-color: var(--s1);
+    }
+
+    &:has(:focus-visible) {
+      outline: 3px solid var(--focus, var(--color-indigo-3));
+      outline-offset: 3px;
+    }
+  }
+
+  .swatch-color {
+    position: relative;
+    flex: none;
+    width: 2.125rem;
+    height: 2.125rem;
+    border-radius: 8px;
+    background-color: var(--s3);
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+
+    /* The punch. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 0.875rem;
+      height: 0.875rem;
+      border-radius: 50%;
+      background-color: var(--color-paper);
+      box-shadow: inset 0 0 0 1.5px var(--color-ink);
+      transform: scale(0);
+      transition: transform 200ms var(--ease-out);
+    }
+  }
+
+  .swatch:has(:checked) .swatch-color::after {
+    transform: scale(1);
+  }
+
+  /* ---------- Fields ----------
+     Printed form boxes: paper, a 1.5px ink rule, 16px text. */
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.6875rem 0.875rem;
+    border-radius: var(--radius-field);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+    line-height: 1.5rem;
+    transition: box-shadow 150ms ease;
+
+    &::placeholder {
+      color: var(--color-slate-3);
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      outline-offset: 2px;
+    }
+
+    &[aria-invalid="true"] {
+      box-shadow: inset 0 0 0 2.5px var(--color-error);
+    }
+  }
+
+  textarea.field {
+    min-height: 9rem;
+    resize: vertical;
+  }
+
+  .field-error {
+    min-height: 1.375rem;
+    margin-top: 0.375rem;
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+    font-weight: 600;
+    color: var(--color-error);
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: 0.75rem;
+    z-index: 60;
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 0.875rem;
+    font-weight: 700;
+    transform: translateY(-200%);
+
+    &:focus-visible {
+      transform: none;
+    }
+  }
+
+  /* Section rhythm: the same space above every section; more above a heading than below it. */
+  .section {
+    padding-block: clamp(5rem, 3.5rem + 6vw, 9rem);
+  }
+}
+
+/* ---------- Reduced motion ----------
+   Movement goes; press feedback stays (it is feedback, not travel). */
+@media (prefers-reduced-motion: reduce) {
+  .btn .arrow,
+  .btn:hover .arrow {
+    transform: none;
+  }
+
+  .swatch-color::after {
+    transition-duration: 0s;
+  }
+}

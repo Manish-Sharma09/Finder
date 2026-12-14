@@ -1,0 +1,244 @@
+---
+// The projects as a page of paint chips. Each project is one chip in its shade: the name knocked
+// out of the main chip, a ladder of tint chips printed with the stack it was built with, then a
+// paper band with what was built. When a real screenshot is added in site.ts it sits in a
+// die-cut window on the main chip; a live URL adds a link. Static: nothing here moves.
+// The grid tiles exactly at every count (no orphan cells): a short last row stretches.
+import Icon from './Icon.astro';
+import type { Project } from '../data/site';
+import { countWord, plural } from '../lib/format';
+import { shadeFor, slug } from '../lib/shades';
+
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+const n = projects.length;
+const step = (k: number) => (k % 4) + 1;
+---
+
+{
+  n > 0 && (
+    <section id="work" aria-labelledby="work-title" class="section">
+      <div class="wrap">
+        <div class="grid gap-x-12 gap-y-5 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+          <h2 id="work-title" class="type-h2 max-w-[18ch]">
+            {countWord(n)} client {plural(n, 'project', 'projects')} from four years in agency teams
+          </h2>
+          <p class="max-w-[34rem] text-lede">
+            Front-ends I built for brands and products while working inside agency teams, with the stack each one
+            used.
+          </p>
+        </div>
+
+        <ul class="pgrid mt-12 sm:mt-16" role="list">
+          {projects.map((p, i) => (
+            <li id={`work-${slug(p.name)}`} class="pchip" data-shade={shadeFor(i, p.shade)}>
+              <div class="pchip-main">
+                {p.image && (
+                  <img
+                    class="pchip-window"
+                    src={p.image.src}
+                    alt={p.image.alt}
+                    width="1280"
+                    height="800"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+                <h3 class="pchip-name">{p.name}</h3>
+                <p class="pchip-kind">{p.kind}</p>
+              </div>
+
+              {p.stack.length > 0 && (
+                <ul class="pchip-ladder" aria-label="Built with">
+                  {p.stack.map((t, k) => (
+                    <li class={`pchip-tint pchip-tint--${step(k)}`} title={t}>
+                      <span>{t}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div class="pchip-label">
+                <p>{p.summary}</p>
+                {p.url && (
+                  <a href={p.url} class="link mt-4 inline-flex items-center gap-1.5" rel="noopener" target="_blank">
+                    See the live site <Icon name="external" size={15} />
+                    <span class="sr-only">(opens in a new tab)</span>
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  /* Six columns underneath, so every count tiles: 1 per row on phones, 2 on tablets, 3 on wide. */
+  .pgrid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .pchip {
+    grid-column: span 6;
+  }
+
+  @media (width >= 40rem) {
+    .pgrid {
+      gap: 1.25rem;
+    }
+
+    .pchip {
+      grid-column: span 3;
+    }
+
+    /* An odd last chip takes the whole row. */
+    .pchip:nth-child(2n + 1):last-child {
+      grid-column: span 6;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .pchip,
+    .pchip:nth-child(2n + 1):last-child {
+      grid-column: span 2;
+    }
+
+    /* One left over: full row. Two left over: half each. */
+    .pchip:nth-child(3n + 1):last-child {
+      grid-column: span 6;
+    }
+
+    .pchip:nth-child(3n + 1):nth-last-child(2),
+    .pchip:nth-child(3n + 2):last-child {
+      grid-column: span 3;
+    }
+  }
+
+  .pchip {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--radius-chip);
+    background-color: var(--color-paper);
+    scroll-margin-top: 6rem;
+  }
+
+  /* The printed ink edge, above the fills. */
+  .pchip::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+    pointer-events: none;
+  }
+
+  .pchip-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 15rem;
+    padding: 1.25rem 1.25rem 1.125rem;
+    background-color: var(--s3);
+    color: var(--on-3);
+  }
+
+  @media (width >= 64rem) {
+    .pchip-main {
+      min-height: 17rem;
+    }
+  }
+
+  .pchip-window {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    margin-bottom: auto;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1.5px var(--color-ink);
+    background-color: var(--s1);
+  }
+
+  .pchip-window + .pchip-name {
+    margin-top: 1.25rem;
+  }
+
+  .pchip-name {
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+    line-height: 0.98;
+    font-weight: 820;
+    font-stretch: 118%;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .pchip-kind {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-stretch: 85%;
+  }
+
+  /* The tint ladder: die-cut chips separated by paper lines, each printed with one tool. */
+  .pchip-ladder {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    border-top: 2px solid var(--color-paper);
+    background-color: var(--color-paper);
+  }
+
+  .pchip-tint {
+    flex: 1 1 6.5rem;
+    min-width: 0;
+    display: flex;
+    align-items: flex-end;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.15;
+    font-weight: 650;
+    font-stretch: 80%;
+  }
+
+  .pchip-tint span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .pchip-tint--1 {
+    background-color: var(--s1);
+  }
+  .pchip-tint--2 {
+    background-color: var(--s2);
+  }
+  .pchip-tint--3 {
+    background-color: var(--s3);
+    color: var(--on-3);
+  }
+  .pchip-tint--4 {
+    background-color: var(--s4);
+    color: var(--color-paper);
+  }
+
+  .pchip-label {
+    flex: 1;
+    padding: 1.125rem 1.25rem 1.375rem;
+    border-top: 1.5px solid var(--color-ink);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+</style>

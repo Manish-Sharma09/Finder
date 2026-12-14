@@ -1,0 +1,92 @@
+---
+// Services on a turmeric-drenched band: the section is the colour. A printed list with ink
+// rules, each row a service with its swatch; ticking a swatch adds that service to the brief
+// (the same choice shows in the hero slip and the contact form). Static otherwise.
+import type { Service } from '../data/site';
+
+interface Props {
+  services: Service[];
+}
+const { services } = Astro.props;
+---
+
+{
+  services.length > 0 && (
+    <section id="services" aria-labelledby="services-title" class="services section">
+      <div class="wrap">
+        <div class="grid gap-x-12 gap-y-5 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+          <h2 id="services-title" class="type-h2 max-w-[16ch]">
+            What I can build for you
+          </h2>
+          <p class="max-w-[34rem] text-lede">
+            Everything your customers see and click. Tick what you need and it goes into your brief. For servers and
+            databases you need a backend developer, and I am glad to work alongside one.
+          </p>
+        </div>
+
+        <ul class="srv-list mt-12 sm:mt-16" role="list">
+          {services.map((s) => (
+            <li class="srv" data-shade={s.shade}>
+              <div class="min-w-0">
+                <h3 class="type-h3">{s.title}</h3>
+                <p class="mt-2 max-w-[36rem]">{s.text}</p>
+              </div>
+              <label class="swatch srv-pick">
+                <input type="checkbox" name="need" value={s.short} class="sr-only" aria-label={`Add ${s.title} to my brief`} />
+                <span class="swatch-color" aria-hidden="true" />
+                <span aria-hidden="true">Add to brief</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .services {
+    background-color: var(--color-turmeric-3);
+    color: var(--color-ink);
+  }
+
+  .srv-list {
+    display: grid;
+  }
+
+  .srv:first-child {
+    border-top: 2px solid var(--color-ink);
+  }
+
+  /* Two printed columns: both start on the same heavy rule. */
+  @media (width >= 64rem) {
+    .srv-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 3rem;
+    }
+
+    .srv:nth-child(2) {
+      border-top: 2px solid var(--color-ink);
+    }
+  }
+
+  .srv {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    padding-block: 1.5rem 1.625rem;
+    border-bottom: 1.5px solid var(--color-ink);
+  }
+
+  @media (width >= 40rem) {
+    .srv {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 2rem;
+    }
+  }
+
+  .srv-pick {
+    justify-self: start;
+  }
+</style>

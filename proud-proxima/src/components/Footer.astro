@@ -1,0 +1,88 @@
+---
+// The card's fine print: the wordmark, the links, the domain. The only place the Font Finder AI
+// brand appears on the page.
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { nav, type Site } from '../data/site';
+import { whatsappLink } from '../lib/format';
+
+interface Props {
+  site: Site;
+}
+const { site } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="wrap grid gap-10 py-14 sm:grid-cols-[2fr_1fr_1fr]">
+    <div class="max-w-xs">
+      <Logo name={site.owner} />
+      <p class="mt-4 text-[0.9375rem]">
+        Freelance frontend development: Shopify stores, websites and React apps, built in {site.location}.
+      </p>
+    </div>
+
+    <nav aria-labelledby="footer-site">
+      <h2 id="footer-site" class="foot-title">On this page</h2>
+      <ul class="mt-3 space-y-1">
+        {nav.map((n) => (
+          <li><a href={n.href} class="foot-link">{n.label}</a></li>
+        ))}
+        <li><a href="#contact" class="foot-link">Send a brief</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="foot-title">Contact</h2>
+      <ul class="mt-3 space-y-1">
+        <li><a href={`mailto:${site.email}`} class="foot-link">Email</a></li>
+        <li><a href={whatsappLink(site.whatsapp)} class="foot-link" rel="noopener" target="_blank">WhatsApp</a></li>
+        <li><a href={site.linkedin} class="foot-link" rel="noopener" target="_blank">LinkedIn</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot-base">
+    <div class="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5 text-[0.875rem]">
+      <p>&copy; {year} {site.name} · {site.domain}</p>
+      <a href="#top" class="foot-link inline-flex items-center gap-1.5">
+        Back to top <Icon name="up" size={15} />
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background-color: var(--color-card);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .foot-title {
+    font-size: 0.9375rem;
+    font-weight: 800;
+    font-stretch: 110%;
+  }
+
+  .foot-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    font-weight: 500;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 150ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .foot-link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  .foot-base {
+    border-top: 1.5px solid var(--color-ink);
+  }
+</style>
